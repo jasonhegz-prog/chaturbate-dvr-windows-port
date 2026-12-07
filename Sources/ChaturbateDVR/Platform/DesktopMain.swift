@@ -21,7 +21,7 @@ enum DesktopMain {
     static func main() {
         #if os(Windows)
         // One instance only: a second launch just brings up the UI of the running one.
-        singleInstanceMutex = "Local\\ChaturbateDVR.SingleInstance".withCString(encodedAs: UTF16.self) { CreateMutexW(nil, 1, $0) }
+        singleInstanceMutex = "Local\\ChaturbateDVR.SingleInstance".withCString(encodedAs: UTF16.self) { CreateMutexW(nil, true, $0) }
         if singleInstanceMutex != nil, GetLastError() == DWORD(ERROR_ALREADY_EXISTS) {
             let port = Self.readConfiguredPort()
             WindowsShell.openWindow(url: "http://127.0.0.1:\(port)/")
@@ -43,9 +43,11 @@ enum DesktopMain {
 
             #if os(Windows)
             WindowsShell.start(url: url, onQuit: { await Self.quit() }, openRecordings: {
-                let root = manager.appConfig.getOutputPath()
-                try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
-                PlatformServices.open(URL(fileURLWithPath: root))
+                Task { @MainActor in
+                    let root = manager.appConfig.getOutputPath()
+                    try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
+                    PlatformServices.open(URL(fileURLWithPath: root))
+                }
             })
             #else
             print("Chaturbate DVR running. Open \(url) in a browser. Press Ctrl+C to stop.")

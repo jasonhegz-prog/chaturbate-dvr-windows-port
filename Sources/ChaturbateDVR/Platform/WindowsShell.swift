@@ -122,7 +122,7 @@ enum WindowsShell {
         Shell_NotifyIconW(DWORD(NIM_ADD), &nid)
 
         var msg = MSG()
-        while GetMessageW(&msg, nil, 0, 0) > 0 {
+        while GetMessageW(&msg, nil, 0, 0).boolValue {
             TranslateMessage(&msg)
             DispatchMessageW(&msg)
         }
@@ -167,7 +167,7 @@ enum WindowsShell {
         GetCursorPos(&point)
         SetForegroundWindow(hwnd)
         let command = TrackPopupMenu(menu, UINT(TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN), point.x, point.y, 0, hwnd, nil)
-        switch UINT_PTR(command) {
+        switch UINT_PTR(unsafeBitCast(command, to: Int32.self)) {
         case cmdOpen:
             let url = currentURL
             DispatchQueue.global().async { openWindow(url: url) }
