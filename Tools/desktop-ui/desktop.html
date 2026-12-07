@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaturbate DVR</title>
+<style>
+:root{
+  --bg:#1c1c20; --panel:#25252b; --panel2:#2d2d34; --line:rgba(255,255,255,.08); --text:#f1f1f4; --muted:#9a9aa6;
+  --accent:#4cc2ff; --accent-bg:rgba(76,194,255,.14); --rec:#ff5c6c; --ok:#4cd6a0; --warn:#ffb454; --radius:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:flex;overflow:hidden;user-select:none;cursor:default}
+button,input,select{font:inherit;color:inherit}
+input,select{user-select:text}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(255,255,255,.3)}
+.hidden{display:none!important}
+
+/* sidebar */
+#side{width:216px;flex:none;padding:14px 10px;display:flex;flex-direction:column;gap:2px;background:rgba(0,0,0,.18);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 16px;font-weight:600;font-size:14px}
+.brand .logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#ff8a3d,#d93a2b);display:grid;place-items:center}
+.brand .logo i{width:10px;height:10px;border-radius:50%;background:#fff}
+.nav{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:6px;background:none;border:0;text-align:left;width:100%;color:#dcdce2;position:relative}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.active{background:rgba(255,255,255,.1);color:#fff}
+.nav.active::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent)}
+.nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav.active svg{color:var(--accent)}
+.nav .count{margin-left:auto;font-size:11px;color:var(--muted)}
+.spacer{flex:1}
+.side-foot{padding:8px 12px;color:var(--muted);font-size:11px}
+
+/* main */
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line)}
+.top h1{font-size:18px;font-weight:600;margin-right:auto}
+.btn{height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.07);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn:active{background:rgba(255,255,255,.06)}
+.btn.primary{background:var(--accent);border-color:transparent;color:#00263a;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:#ff8a96}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.recToggle{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);display:inline-flex;align-items:center;gap:8px}
+.recToggle .d{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.recToggle.on{color:#ffb3bb;border-color:rgba(255,92,108,.4);background:rgba(255,92,108,.12)}
+.recToggle.on .d{background:var(--rec);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.banner{margin:14px 20px 0;padding:10px 14px;border-radius:var(--radius);display:flex;align-items:center;gap:12px;background:rgba(255,180,84,.12);border:1px solid rgba(255,180,84,.35);color:#ffd49a}
+.banner .btn{margin-left:auto}
+.content{flex:1;overflow:auto;padding:18px 20px 24px}
+
+/* channels */
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.search{height:32px;width:260px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
+.search:focus,.field:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.chips{display:flex;gap:6px}
+.chip{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--muted)}
+.chip.active{background:var(--accent-bg);color:var(--accent);border-color:rgba(76,194,255,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{border-color:rgba(255,255,255,.18)}
+.thumb{position:relative;aspect-ratio:16/9;background:#18181c}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:#3a3a44;font-size:34px}
+.badge{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}
+.badge.rec{background:rgba(255,92,108,.9);color:#fff}
+.badge.on{background:rgba(76,214,160,.9);color:#032b1d}
+.badge.wait{background:rgba(255,180,84,.92);color:#3a2300}
+.badge.pause{background:rgba(120,120,135,.85)}
+.cbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.cname{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.cname:hover{color:var(--accent)}
+.meta{display:flex;gap:12px;color:var(--muted);font-size:12px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{margin:80px auto;text-align:center;color:var(--muted);max-width:360px}
+.empty h2{color:var(--text);font-size:18px;margin-bottom:6px}
+.empty .btn{margin-top:16px}
+
+/* forms / settings */
+.section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px;max-width:760px}
+.section h2{font-size:14px;font-weight:600;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:14px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1}
+.row .hint{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.field{height:32px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.28);min-width:140px}
+.field.wide{width:100%}
+.field.path{flex:1;min-width:260px}
+select.field{padding-right:6px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.ok{color:var(--ok)}.bad{color:#ff8a96}
+.help{color:var(--muted);font-size:12px;line-height:1.55}
+.help b{color:var(--text)}
+.help ol{padding-left:18px;margin:6px 0}
+
+/* modal + drawer */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:30}
+.modal{width:min(480px,92vw);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h3{font-size:16px;margin-bottom:12px}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,94vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.4);display:flex;flex-direction:column;z-index:25;transform:translateX(0)}
+#drawer header{padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+#drawer header b{font-size:15px;margin-right:auto}
+#dbody{flex:1;overflow:auto;padding:14px 16px}
+.logbox{font:12px/1.5 Consolas,"Cascadia Mono",monospace;background:#16161a;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;user-select:text;max-height:60vh;overflow:auto}
+.rec-item{font:12px Consolas,monospace;color:var(--muted);padding:3px 0;word-break:break-all;user-select:text}
+#toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.toast{background:#33333b;border:1px solid var(--line);padding:10px 14px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:360px;animation:in .2s}
+.toast.err{border-color:rgba(255,92,108,.5)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.status{position:fixed;left:226px;bottom:0;padding:3px 10px 4px 0;font-size:11px;color:var(--muted);background:var(--bg)}
+.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad,#ff5c6c);margin-right:6px}
+.status.live i{background:var(--ok)}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><div class="logo"><i></i></div>Chaturbate DVR</div>
+  <button class="nav active" data-page="channels"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>Channels<span class="count" id="navCount"></span></button>
+  <button class="nav" data-page="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+  <button class="nav" data-page="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>Login</button>
+  <div class="spacer"></div>
+  <button class="nav" id="navFolder"><svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.5h8.8A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/></svg>Recordings folder</button>
+  <div class="side-foot" id="ver"></div>
+</aside>
+<main id="main">
+  <div class="top">
+    <h1 id="title">Channels</h1>
+    <span id="topActions"></span>
+    <button class="recToggle" id="recToggle" title="Pause or resume all recording"><span class="d"></span><span id="recLabel">Recording</span></button>
+  </div>
+  <div id="banners"></div>
+  <div class="content" id="content"></div>
+</main>
+<div class="status" id="status"><i></i><span>Connecting…</span></div>
+<div id="toasts"></div>
+<div id="overlay" class="hidden"></div>
+<aside id="drawer" class="hidden"><header><b id="dtitle"></b><button class="btn sm" id="dclose">Close</button></header><div id="dbody"></div></aside>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+};
+const api = async (path, body) => {
+  const opts = body === undefined ? {} : { method: 'POST', headers: { 'X-DVR-Client': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  let data = null; try { data = await r.json(); } catch (_) {}
+  if (!r.ok || (data && data.ok === false)) throw new Error((data && data.error) || `Request failed (${r.status})`);
+  return data;
+};
+const post = (path, body = {}) => api(path, body);
+const toast = (msg, err) => { const t = el('div', { class: 'toast' + (err ? ' err' : ''), text: msg }); $('#toasts').append(t); setTimeout(() => t.remove(), err ? 6500 : 3200); };
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+
+let state = null, channels = [], recordingEnabled = true, page = 'channels', filter = 'all', query = '', connected = false;
+
+/* ---------- data ---------- */
+async function refresh() {
+  try {
+    const data = await api('/api/channels');
+    channels = data.channels || []; recordingEnabled = data.recordingEnabled !== false; setConnected(true);
+    renderRec(); $('#navCount').textContent = channels.length || '';
+    if (page === 'channels') renderChannels();
+  } catch (_) { setConnected(false); }
+}
+async function loadState() { state = await api('/api/admin/state'); $('#ver').textContent = state.version || ''; renderBanners(); if (page !== 'channels') render(); }
+function setConnected(v) { connected = v; const s = $('#status'); s.classList.toggle('live', v); s.querySelector('span').textContent = v ? `${channels.length} channel${channels.length === 1 ? '' : 's'}` : 'Connection lost – retrying…'; }
+function renderRec() {
+  const b = $('#recToggle'); b.classList.toggle('on', recordingEnabled);
+  $('#recLabel').textContent = recordingEnabled ? 'Recording on' : 'Recording paused';
+}
+function renderBanners() {
+  const box = $('#banners'); box.replaceChildren();
+  if (!state) return;
+  if (!state.tools.ffmpeg) box.append(el('div', { class: 'banner' }, el('span', { text: 'ffmpeg was not found. Recording and thumbnails need it – install ffmpeg or put ffmpeg.exe next to this app.' }), el('button', { class: 'btn sm', text: 'How to install', onclick: () => showFfmpegHelp() })));
+  if (!state.auth.authenticated) box.append(el('div', { class: 'banner' }, el('span', { text: 'You are not logged in. Public channels work, but followed channels and some streams need your Chaturbate login.' }), el('button', { class: 'btn sm', text: 'Log in', onclick: () => go('account') })));
+}
+
+/* ---------- navigation ---------- */
+function go(p) {
+  page = p; closeDrawer();
+  document.querySelectorAll('.nav[data-page]').forEach(n => n.classList.toggle('active', n.dataset.page === p));
+  $('#title').textContent = { channels: 'Channels', settings: 'Settings', account: 'Login' }[p];
+  render();
+}
+function render() {
+  const c = $('#content'); c.replaceChildren(); $('#topActions').replaceChildren();
+  if (page === 'channels') { $('#topActions').append(el('button', { class: 'btn primary', text: '＋ Add channel', onclick: () => addDialog() })); renderChannels(); }
+  else if (page === 'settings') renderSettings(); else renderAccount();
+}
+
+/* ---------- channels ---------- */
+function statusOf(ch) {
+  if (!ch.isAutoRecordEnabled && !ch.isManualRecording) return ['pause', 'Paused'];
+  if (ch.isActivelyRecording) return ['rec', '● Recording'];
+  if (ch.isWaiting) return ['wait', 'Waiting for slot'];
+  if (ch.isOnline) return ['on', 'Online'];
+  return ['', 'Offline'];
+}
+function renderChannels() {
+  const c = $('#content');
+  let tb = $('#chToolbar');
+  if (!tb) {
+    tb = el('div', { class: 'toolbar', id: 'chToolbar' },
+      el('input', { class: 'search', placeholder: 'Search channels', value: query, oninput: e => { query = e.target.value; renderGrid(); } }),
+      el('div', { class: 'chips' }, [['all', 'All'], ['rec', 'Recording'], ['on', 'Online'], ['off', 'Offline'], ['pause', 'Paused']].map(([k, l]) =>
+        el('button', { class: 'chip' + (filter === k ? ' active' : ''), 'data-f': k, text: l, onclick: () => { filter = k; document.querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x.dataset.f === k)); renderGrid(); } }))),
+      el('span', { class: 'spacer' }),
+      el('button', { class: 'btn', text: 'Import followed', onclick: guard(importFollowed) }));
+    c.replaceChildren(tb, el('div', { id: 'gridHost' }));
+  }
+  renderGrid();
+}
+function renderGrid() {
+  const host = $('#gridHost'); if (!host) return;
+  const q = query.trim().toLowerCase();
+  const list = channels.filter(ch => {
+    if (q && !ch.username.toLowerCase().includes(q)) return false;
+    const [k] = statusOf(ch);
+    return filter === 'all' || (filter === 'rec' && k === 'rec') || (filter === 'on' && (k === 'on' || k === 'rec' || k === 'wait')) || (filter === 'off' && !ch.isOnline && k !== 'pause') || (filter === 'pause' && k === 'pause');
+  }).sort((a, b) => (b.isActivelyRecording - a.isActivelyRecording) || (b.isOnline - a.isOnline) || a.username.localeCompare(b.username));
+  if (!channels.length) {
+    host.replaceChildren(el('div', { class: 'empty' }, el('h2', { text: 'No channels yet' }), el('div', { text: 'Add a channel to start recording automatically whenever it goes live.' }), el('button', { class: 'btn primary', text: '＋ Add channel', onclick: () => addDialog() })));
+    return;
+  }
+  const grid = el('div', { class: 'grid' }, list.map(card));
+  host.replaceChildren(grid);
+}
+function card(ch) {
+  const [k, label] = statusOf(ch);
+  const u = ch.username, enc = encodeURIComponent(u);
+  const thumb = el('div', { class: 'thumb' }, el('div', { class: 'ph', text: '▶' }));
+  if (ch.hasThumbnail) { const img = el('img', { src: `/thumbnails/${enc}?t=${Math.floor(Date.now() / 30000)}`, loading: 'lazy' }); img.onerror = () => img.remove(); thumb.prepend(img); }
+  thumb.append(el('span', { class: 'badge ' + k, text: label }));
+  const paused = !ch.isAutoRecordEnabled;
+  return el('div', { class: 'card' }, thumb, el('div', { class: 'cbody' },
+    el('div', { class: 'cname', text: u, title: 'Details', onclick: () => details(u) }),
+    el('div', { class: 'meta' }, el('span', { text: ch.isActivelyRecording ? ch.duration : (ch.lastOnlineAt ? 'Last online ' + ch.lastOnlineAt : 'Never seen online') }), ch.isActivelyRecording ? el('span', { text: ch.filesize }) : null),
+    el('div', { class: 'actions' },
+      ch.isActivelyRecording ? el('button', { class: 'btn sm', text: 'Stop', onclick: guard(async () => { await post(`/api/channels/${enc}/stop`); refresh(); }) })
+        : el('button', { class: 'btn sm', text: 'Record now', onclick: guard(async () => { await post(`/api/channels/${enc}/manual-record`); refresh(); }) }),
+      el('button', { class: 'btn sm', text: paused ? 'Resume' : 'Pause', onclick: guard(async () => { await post(`/api/channels/${enc}/${paused ? 'resume' : 'pause'}`); refresh(); }) }),
+      el('button', { class: 'btn sm', text: 'Details', onclick: () => details(u) }))));
+}
+
+async function details(username) {
+  const d = await api('/api/admin/channel?username=' + encodeURIComponent(username)).catch(e => { toast(e.message, true); return null; });
+  if (!d) return;
+  $('#dtitle').textContent = d.username;
+  const body = $('#dbody'); body.replaceChildren(
+    el('div', { class: 'actions', style: 'margin-bottom:12px' },
+      el('button', { class: 'btn sm', text: 'Open folder', onclick: guard(() => post('/api/admin/open-folder', { username: d.username })) }),
+      el('button', { class: 'btn sm', text: 'Open channel page', onclick: guard(() => post('/api/admin/open-channel-page', { username: d.username })) }),
+      el('button', { class: 'btn sm danger', text: 'Remove channel', onclick: guard(async () => {
+        if (!confirm(`Remove ${d.username} from the list? Existing recordings stay on disk.`)) return;
+        await post('/api/admin/channel/delete', { username: d.username }); closeDrawer(); refresh(); }) })),
+    el('div', { class: 'help', style: 'margin-bottom:8px', text: d.recordingsDirectory }),
+    el('h2', { style: 'font-size:13px;margin:10px 0 6px', text: `Recent recordings (${d.recordings.length})` }),
+    d.recordings.length ? d.recordings.slice().reverse().map(r => el('div', { class: 'rec-item', text: r })) : el('div', { class: 'help', text: 'No recordings yet.' }),
+    el('h2', { style: 'font-size:13px;margin:14px 0 6px', text: 'Log' }),
+    el('div', { class: 'logbox', text: d.logs.join('\n') || 'No log entries yet.' }));
+  $('#drawer').classList.remove('hidden');
+  const lb = $('.logbox'); if (lb) lb.scrollTop = lb.scrollHeight;
+}
+function closeDrawer() { $('#drawer').classList.add('hidden'); }
+$('#dclose').onclick = closeDrawer;
+
+function modal(title, content, footer) {
+  const o = $('#overlay'); o.replaceChildren(el('div', { class: 'modal' }, el('h3', { text: title }), content, el('div', { class: 'foot' }, footer)));
+  o.classList.remove('hidden'); o.onmousedown = e => { if (e.target === o) closeModal(); };
+}
+function closeModal() { $('#overlay').classList.add('hidden'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+
+function addDialog() {
+  const s = state ? state.settings : { resolution: 1080, framerate: 30 };
+  const name = el('input', { class: 'field wide', placeholder: 'username, several separated by commas, or a chaturbate.com link', autofocus: true });
+  const res = el('select', { class: 'field' }, [2160, 1440, 1080, 720, 480, 240].map(v => el('option', { value: v, text: v + 'p', selected: v === s.resolution })));
+  const fps = el('select', { class: 'field' }, [60, 30, 24].map(v => el('option', { value: v, text: v + ' fps', selected: v === s.framerate })));
+  const submit = guard(async () => {
+    const r = await post('/api/admin/channel/add', { username: name.value, resolution: +res.value, framerate: +fps.value });
+    closeModal();
+    const failed = Object.keys(r.failed || {}).length;
+    toast(`Added ${r.added.join(', ')}${failed ? ` (${failed} failed: ${Object.values(r.failed)[0]})` : ''}`, failed > 0 && !r.added.length);
+    refresh();
+  });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  modal('Add channel', el('div', { class: 'stack' }, name, el('div', { class: 'grid2' }, el('div', {}, el('div', { class: 'help', text: 'Maximum resolution' }), res), el('div', {}, el('div', { class: 'help', text: 'Maximum frame rate' }), fps))),
+    [el('button', { class: 'btn', text: 'Cancel', onclick: closeModal }), el('button', { class: 'btn primary', text: 'Add', onclick: submit })]);
+  setTimeout(() => name.focus(), 30);
+}
+async function importFollowed() {
+  if (!state.auth.authenticated) { toast('Log in first (Login tab) to import channels you follow.', true); go('account'); return; }
+  toast('Importing followed channels…');
+  const r = await post('/api/admin/import-followed');
+  toast(`Imported ${r.imported}, skipped ${r.skipped} already in the list.`); refresh();
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  if (!state) return;
+  const s = state.settings, c = $('#content');
+  const num = (v, min = 0, max = 9999) => el('input', { class: 'field', type: 'number', value: v, min, max, style: 'width:120px' });
+  const sel = (opts, cur, suffix = '') => el('select', { class: 'field' }, opts.map(v => el('option', { value: v, text: v + suffix, selected: v === cur })));
+  const out = el('input', { class: 'field path', value: s.outputDirectory, placeholder: s.effectiveOutputDirectory });
+  const res = sel([2160, 1440, 1080, 720, 480, 240], s.resolution, 'p'), fps = sel([60, 30, 24], s.framerate, ' fps');
+  const conc = num(s.maxConcurrentRecordings, 0, 64), reqs = num(s.maxConcurrentRequests, 1, 16), intv = num(s.interval, 1, 120);
+  const maxDur = num(s.maxDuration), maxSize = num(s.maxFilesize);
+  const single = el('input', { type: 'checkbox', checked: s.singlePassRecordingEnabled });
+  const row = (label, hint, ctl) => el('div', { class: 'row' }, el('label', {}, label, hint ? el('span', { class: 'hint', text: hint }) : null), ctl);
+  const save = guard(async () => {
+    state = await post('/api/admin/settings', { outputDirectory: out.value, resolution: +res.value, framerate: +fps.value, maxConcurrentRecordings: +conc.value, maxConcurrentRequests: +reqs.value, interval: +intv.value, maxDuration: +maxDur.value, maxFilesize: +maxSize.value, singlePassRecordingEnabled: single.checked });
+    toast('Settings saved'); renderBanners();
+  });
+  c.replaceChildren(
+    el('div', { class: 'section' }, el('h2', { text: 'Recordings' }),
+      row('Save recordings to', 'Leave empty for ' + s.effectiveOutputDirectory, el('div', { style: 'display:flex;gap:8px;flex:1.4' }, out, el('button', { class: 'btn', text: 'Open', onclick: guard(() => post('/api/admin/open-folder', {})) }))),
+      row('Default resolution', 'Used for newly added channels', res), row('Default frame rate', '', fps),
+      row('Split files after (minutes)', '0 = never', maxDur), row('Split files after (MB)', '0 = never', maxSize)),
+    el('div', { class: 'section' }, el('h2', { text: 'Performance' }),
+      row('Recordings at the same time', '0 = unlimited', conc), row('Parallel status checks', 'Lower this if Chaturbate rate-limits you', reqs),
+      row('Offline check interval (minutes)', '', intv), row('Single-pass recording (ffmpeg)', 'Recommended – one ffmpeg process per stream', single)),
+    el('div', { class: 'section' }, el('h2', { text: 'Tools' }),
+      row('ffmpeg', state.tools.ffmpeg || 'Not found', el('span', { class: state.tools.ffmpeg ? 'ok' : 'bad', text: state.tools.ffmpeg ? 'Installed' : 'Missing' })),
+      row('ffprobe', state.tools.ffprobe || 'Not found', el('span', { class: state.tools.ffprobe ? 'ok' : 'bad', text: state.tools.ffprobe ? 'Installed' : 'Missing' })),
+      !state.tools.ffmpeg ? el('button', { class: 'btn', style: 'margin-top:8px', text: 'How to install ffmpeg', onclick: showFfmpegHelp }) : null),
+    el('div', { style: 'max-width:760px;display:flex;gap:10px' }, el('button', { class: 'btn primary', text: 'Save settings', onclick: save }), el('span', { class: 'spacer' }),
+      el('button', { class: 'btn danger', text: 'Quit Chaturbate DVR', onclick: guard(async () => { if (confirm('Quit? Active recordings will be finalized first.')) { await post('/api/admin/quit'); document.body.innerHTML = '<div class="empty"><h2>Shutting down…</h2><div>Finishing active recordings. You can close this window.</div></div>'; } }) })));
+}
+function showFfmpegHelp() {
+  modal('Install ffmpeg', el('div', { class: 'help' }, el('div', {}, 'Open ', el('b', { text: 'Windows Terminal' }), ' and run:'), el('div', { class: 'logbox', style: 'margin:8px 0', text: 'winget install Gyan.FFmpeg' }),
+    el('div', { text: 'Then restart this app. Alternatively download a build from ffmpeg.org and copy ffmpeg.exe and ffprobe.exe into the folder next to this app.' })),
+    [el('button', { class: 'btn primary', text: 'OK', onclick: closeModal })]);
+}
+
+/* ---------- account ---------- */
+function renderAccount() {
+  if (!state) return;
+  const a = state.auth, c = $('#content');
+  const sid = el('input', { class: 'field wide', placeholder: 'sessionid value', type: 'password' });
+  const csrf = el('input', { class: 'field wide', placeholder: 'csrftoken value', type: 'password' });
+  const hdr = el('input', { class: 'field wide', placeholder: '…or paste the whole Cookie header here' });
+  const user = el('input', { class: 'field wide', placeholder: 'Your Chaturbate username (optional)' });
+  c.replaceChildren(
+    el('div', { class: 'section' }, el('h2', { text: 'Account' }),
+      el('div', { class: 'row' }, el('label', {}, a.authenticated ? 'Logged in' + (a.username ? ' as ' + a.username : '') : 'Not logged in', el('span', { class: 'hint', text: a.authenticated ? 'Your session is stored only on this PC.' : 'Needed for followed channels and some streams.' })),
+        a.authenticated ? el('button', { class: 'btn danger', text: 'Log out', onclick: guard(async () => { state = await post('/api/admin/logout'); renderBanners(); renderAccount(); }) }) : null)),
+    el('div', { class: 'section' }, el('h2', { text: a.authenticated ? 'Replace login' : 'Log in with your browser session' }),
+      el('div', { class: 'stack' }, sid, csrf, hdr, user,
+        el('div', {}, el('button', { class: 'btn primary', text: 'Save login', onclick: guard(async () => {
+          state = await post('/api/admin/auth', { sessionid: sid.value, csrftoken: csrf.value, cookieHeader: hdr.value, username: user.value });
+          toast('Login saved'); renderBanners(); renderAccount(); }) })),
+        el('div', { class: 'help' }, el('b', { text: 'How to find these values' }), el('ol', {}, el('li', { text: 'Log in to chaturbate.com in Edge or Chrome.' }), el('li', { text: 'Press F12 → Application → Cookies → https://chaturbate.com.' }), el('li', { text: 'Copy the Value of sessionid and csrftoken into the fields above.' })),
+          'These values give access to your account – never share them. They are saved only on this PC.'))));
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll('.nav[data-page]').forEach(n => n.onclick = () => go(n.dataset.page));
+$('#navFolder').onclick = guard(() => post('/api/admin/open-folder', {}));
+$('#recToggle').onclick = guard(async () => { await post(recordingEnabled ? '/api/recording/disable' : '/api/recording/enable'); refresh(); });
+(async () => { try { await loadState(); } catch (e) { toast(e.message, true); } render(); refresh(); setInterval(refresh, 3000); setInterval(() => loadState().catch(() => {}), 20000); })();
+</script>
+</body>
+</html>

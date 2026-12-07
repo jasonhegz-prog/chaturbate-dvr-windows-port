@@ -1,0 +1,46 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-port]
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Swift
+        uses: compnerd/gha-setup-swift@main
+        with:
+          swift-version: swift-6.2-release
+          swift-build: 6.2-RELEASE
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Compile (debug, shows all errors)
+        run: swift build -c debug
+
+      - name: Package (release + ffmpeg)
+        run: ./scripts/package-windows.ps1
+        shell: pwsh
+
+      - name: Smoke test (starts, serves UI, stops)
+        shell: pwsh
+        run: |
+          $dir = "dist\ChaturbateDVR"
+          $p = Start-Process -FilePath "$dir\ChaturbateDVR.exe" -PassThru
+          Start-Sleep -Seconds 12
+          try {
+            $r = Invoke-WebRequest -Uri http://127.0.0.1:8888/api/admin/state -UseBasicParsing -TimeoutSec 10
+            Write-Host $r.Content
+            if ($r.StatusCode -ne 200) { throw "unexpected status $($r.StatusCode)" }
+          } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChaturbateDVR-windows-x64
+          path: dist/ChaturbateDVR-windows-x64.zip
