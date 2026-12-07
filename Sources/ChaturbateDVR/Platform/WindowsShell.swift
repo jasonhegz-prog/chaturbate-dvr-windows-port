@@ -122,7 +122,7 @@ enum WindowsShell {
         Shell_NotifyIconW(DWORD(NIM_ADD), &nid)
 
         var msg = MSG()
-        while GetMessageW(&msg, nil, 0, 0).boolValue {
+        while GetMessageW(&msg, nil, 0, 0) {
             TranslateMessage(&msg)
             DispatchMessageW(&msg)
         }
@@ -152,6 +152,21 @@ enum WindowsShell {
             }
             return 0
         }
+        if message == UINT(WM_COMMAND) {
+            switch UINT_PTR(wParam & 0xFFFF) {
+            case cmdOpen:
+                let url = currentURL
+                DispatchQueue.global().async { openWindow(url: url) }
+            case cmdFolder:
+                folderHandler?()
+            case cmdQuit:
+                let handler = quitHandler
+                Task { await handler?() }
+            default:
+                break
+            }
+            return 0
+        }
         return DefWindowProcW(hwnd, message, wParam, lParam)
     }
 
@@ -166,19 +181,9 @@ enum WindowsShell {
         var point = POINT()
         GetCursorPos(&point)
         SetForegroundWindow(hwnd)
-        let command = TrackPopupMenu(menu, UINT(TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_BOTTOMALIGN), point.x, point.y, 0, hwnd, nil)
-        switch UINT_PTR(unsafeBitCast(command, to: Int32.self)) {
-        case cmdOpen:
-            let url = currentURL
-            DispatchQueue.global().async { openWindow(url: url) }
-        case cmdFolder:
-            folderHandler?()
-        case cmdQuit:
-            let handler = quitHandler
-            Task { await handler?() }
-        default:
-            break
-        }
+        // The chosen item arrives as WM_COMMAND in `handle` (no TPM_RETURNCMD: BOOL maps to Swift Bool here).
+        _ = TrackPopupMenu(menu, UINT(TPM_RIGHTBUTTON | TPM_BOTTOMALIGN), point.x, point.y, 0, hwnd, nil)
+        PostMessageW(hwnd, UINT(WM_NULL), 0, 0)
     }
 }
 #endif
